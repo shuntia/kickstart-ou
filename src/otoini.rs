@@ -50,11 +50,26 @@ pub fn run(
     let job = job?;
     let id = job["id"].as_str().ok_or("ジョブIDが返されませんでした。")?;
 
+    // Use the session's bundled oto.ini (the HUW template) as the layout reference, so the
+    // server emits exactly its aliases instead of guessing them from the wav names.
+    let sub_banks: Vec<serde_json::Value> = job["sub_banks"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|b| {
+            Some(serde_json::json!({
+                "path": b["path"].as_str()?,
+                "reference_oto": b["hasOto"].as_bool().unwrap_or(false),
+            }))
+        })
+        .collect();
     call(
         client
             .post(format!("{base}/api/jobs/{id}/start"))
             .header("content-type", "application/json")
-            .body(r#"{"reclist_type":"auto"}"#),
+            .body(
+                serde_json::json!({ "reclist_type": "auto", "sub_banks": sub_banks }).to_string(),
+            ),
     )?;
 
     loop {

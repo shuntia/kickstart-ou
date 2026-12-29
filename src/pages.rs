@@ -189,10 +189,11 @@ impl Kickstart {
             return Ok(());
         }
         let dest = self.state.data_dir.clone();
-        if dest.exists() {
+        let huw = self.huw_dir();
+        if huw.exists() {
             ui.label(format!(
                 "Hello UTAU Worldは解凍済みです。次に進んでください: {}",
-                dest.display()
+                huw.display()
             ));
             return Ok(());
         }
@@ -342,12 +343,14 @@ impl Kickstart {
             }
             RsState::Selected(ref p) => {
                 let session = self.state.data_dir.join("session");
-                let result = copy_dir_all(p, &session).and_then(|()| {
-                    fs::copy(
-                        self.huw_dir().join("otoiniテンプレート/BPM120用/oto.ini"),
-                        session.join("oto.ini"),
-                    )
-                });
+                let template = self.huw_dir().join("otoiniテンプレート/BPM120用/oto.ini");
+                // Report which half failed, and with which path: both surface as os error 3.
+                let result = copy_dir_all(p, &session)
+                    .map_err(|e| format!("{} → {}: {e}", p.display(), session.display()))
+                    .and_then(|()| {
+                        fs::copy(&template, session.join("oto.ini"))
+                            .map_err(|e| format!("oto.iniテンプレート {}: {e}", template.display()))
+                    });
                 self.recstar_state = match result {
                     Ok(_) => {
                         self.state.proj_dir = Some(session.clone());
