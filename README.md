@@ -22,8 +22,15 @@
 
 ## English
 
-This repository contains the source code for Kickstart UTAU, an all-in-one guide for beginners to UTAU from beginning to end, including installation.
-This only supports Japanese, because it uses a Japanese UTAU template. You are welcome to introduce i18n.
+Kickstart UTAU is a Japanese-language desktop guide for beginners who want to create their first UTAU voicebank.
+
+It walks you through installing OpenUtau, RecStar and vLabeler, recording your voice, adjusting the timing of each recording and packaging your voicebank.
+
+The Windows release also includes a tool that generates a first draft of the timing file (`oto.ini`).
+
+You can download the latest Windows beta from [Releases](https://github.com/shuntia/kickstart-ou/releases).
+
+The UI and instructions are currently only available in Japanese.
 
 The release binary includes non-redistributable data by @maiko3tattun.
 The codebase itself is MIT OR Apache-2.0 but please note that the release binary is **NOT redistributable**.
